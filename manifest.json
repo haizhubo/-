@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "书签管理器 Pro",
+  "version": "3.0",
+  "description": "智能检测失效链接、清理闲置书签、分类整理、一键归档，支持搜索排序、批量操作、进度监控",
+  "permissions": [
+    "bookmarks"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

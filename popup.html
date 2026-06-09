@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>书签管理器 Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部标题栏 -->
+    <header class="header">
+      <div class="header-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="1.5" width="16" height="21" rx="2.5" fill="url(#hdr-grad)" opacity="0.12"/>
+          <path d="M6 3h12a1.5 1.5 0 011.5 1.5V21l-7.5-4.2L4.5 21V4.5A1.5 1.5 0 016 3z" fill="url(#hdr-grad)" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
+          <rect x="8.5" y="7" width="3" height="3" rx="0.7" fill="rgba(255,255,255,0.92)"/>
+          <rect x="12.5" y="7" width="3" height="3" rx="0.7" fill="rgba(255,255,255,0.5)"/>
+          <rect x="8.5" y="11" width="3" height="3" rx="0.7" fill="rgba(255,255,255,0.5)"/>
+          <rect x="12.5" y="11" width="3" height="3" rx="0.7" fill="rgba(255,255,255,0.92)"/>
+          <defs>
+            <linearGradient id="hdr-grad" x1="4" y1="1.5" x2="20" y2="22.5">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>书签管理器 Pro</h1>
+        <p class="header-sub">智能检测 · 分类整理 · 全局搜索</p>
+      </div>
+      <div class="header-version">v3.0</div>
+    </header>
+
+    <!-- Tab 导航 -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="scan" id="tabBtnScan">
+        <svg class="tab-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        扫描清理
+      </button>
+      <button class="tab-btn" data-tab="organize" id="tabBtnOrganize">
+        <svg class="tab-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        分类整理
+      </button>
+      <button class="tab-btn" data-tab="globalsearch" id="tabBtnSearch">
+        <svg class="tab-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        全局搜索
+      </button>
+    </div>
+
+    <!-- ===== Tab: 扫描清理 ===== -->
+    <div class="tab-content active" id="tabScan">
+      <!-- 统计 & 进度区域 -->
+      <div class="stats-card" id="statsCard">
+        <div class="stats-text" id="statsText">
+          <span class="stats-icon">📊</span>
+          点击下方按钮开始扫描书签
+        </div>
+        <div class="progress-wrap" id="progressWrap" style="display:none;">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">0%</div>
+        </div>
+        <div class="stats-summary" id="statsSummary" style="display:none;">
+          <div class="stat-chip stat-total"><span class="stat-num" id="statTotal">0</span><span class="stat-label">总计</span></div>
+          <div class="stat-chip stat-invalid"><span class="stat-num" id="statInvalid">0</span><span class="stat-label">失效</span></div>
+          <div class="stat-chip stat-unused"><span class="stat-num" id="statUnused">0</span><span class="stat-label">闲置</span></div>
+          <div class="stat-chip stat-valid"><span class="stat-num" id="statValid">0</span><span class="stat-label">正常</span></div>
+        </div>
+      </div>
+
+      <!-- 主操作按钮 -->
+      <div class="action-bar">
+        <button id="scanBtn" class="btn btn-scan">
+          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          扫描检测
+        </button>
+        <button id="delInvalidAll" class="btn btn-del-invalid" disabled>
+          <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          清空失效
+        </button>
+        <button id="delUnusedAll" class="btn btn-del-unused" disabled>
+          <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          清空闲置
+        </button>
+      </div>
+
+      <!-- 批量勾选操作 -->
+      <div class="select-bar">
+        <label class="checkbox-wrap" id="selectAllWrap">
+          <input type="checkbox" id="selectAll">
+          <span class="checkbox-custom"></span>
+          <span>全选</span>
+        </label>
+        <button id="invertSelect" class="btn-mini btn-mini-default">
+          <svg class="btn-icon-sm" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 14h4v4H4zM16 6h4v4h-4z"/><line x1="4" y1="4" x2="20" y2="20"/></svg>
+          反选
+        </button>
+        <button id="delSelected" class="btn-mini btn-mini-danger" disabled>
+          <svg class="btn-icon-sm" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          删除选中
+        </button>
+        <span class="select-count" id="selectCount"></span>
+      </div>
+
+      <!-- 书签列表面板 -->
+      <div class="panels">
+        <!-- 失效链接 -->
+        <div class="panel panel-invalid">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-dot dot-red"></span>
+              链接失效
+              <span class="panel-badge badge-red" id="badgeInvalid">0</span>
+            </div>
+            <svg class="panel-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="panel-body" id="invalidList"></div>
+        </div>
+
+        <!-- 闲置书签 -->
+        <div class="panel panel-unused">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-dot dot-amber"></span>
+              长期闲置
+              <span class="panel-badge badge-amber" id="badgeUnused">0</span>
+            </div>
+            <svg class="panel-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="panel-body" id="unusedList"></div>
+        </div>
+
+        <!-- 有效书签 -->
+        <div class="panel panel-valid">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-dot dot-green"></span>
+              正常有效
+              <span class="panel-badge badge-green" id="badgeValid">0</span>
+            </div>
+            <svg class="panel-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="panel-body" id="sortedList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Tab: 分类整理 ===== -->
+    <div class="tab-content" id="tabOrganize">
+      <!-- 搜索栏 -->
+      <div class="search-bar">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="在书签中搜索..." class="search-input">
+        <button id="searchClear" class="search-clear" style="display:none;">×</button>
+      </div>
+
+      <!-- 工具栏 -->
+      <div class="organize-toolbar">
+        <button id="loadBookmarks" class="btn btn-load">
+          <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          加载书签
+        </button>
+        <!-- 视图模式切换 -->
+        <div class="view-toggle">
+          <button class="view-btn active" id="viewBtnFolders" data-view="folders" title="按原有文件夹分组">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+            文件夹
+          </button>
+          <button class="view-btn" id="viewBtnCategory" data-view="category" title="按智能分类分组">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            智能分类
+          </button>
+        </div>
+      </div>
+
+      <!-- 排序控制栏 -->
+      <div class="sort-bar" id="sortBar" style="display:none;">
+        <span class="sort-label">文件夹内排序：</span>
+        <div class="sort-chips">
+          <button class="sort-chip active" data-sort="default">默认顺序</button>
+          <button class="sort-chip" data-sort="name">按名称</button>
+          <button class="sort-chip" data-sort="domain">按域名</button>
+          <button class="sort-chip" data-sort="date">按添加时间</button>
+        </div>
+        <button id="autoOrganize" class="btn-sort-organize" disabled title="将文件夹内书签按当前排序重新排列">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 3 18 9"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          应用排序
+        </button>
+      </div>
+
+      <!-- 统计栏 -->
+      <div class="category-stats" id="categoryStats" style="display:none;">
+        <span class="cat-stat-icon">📊</span>
+        <span class="cat-stat-text" id="catStatText">共 0 个书签，分为 0 个文件夹</span>
+      </div>
+
+      <!-- 分类列表容器 -->
+      <div class="category-groups" id="categoryGroups">
+        <div class="organize-empty">
+          <div class="organize-empty-icon">📂</div>
+          <div class="organize-empty-title">分类整理</div>
+          <div class="organize-empty-desc">点击「加载书签」查看所有书签的整理视图<br>支持按文件夹浏览、智能分类、排序</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Tab: 全局搜索 ===== -->
+    <div class="tab-content" id="tabGlobalSearch">
+      <!-- 搜索框 -->
+      <div class="gs-search-wrap">
+        <div class="gs-search-bar" id="gsSearchBar">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="gsInput" placeholder="搜索所有书签（标题、网址、文件夹）..." class="gs-input" autocomplete="off">
+          <button id="gsClear" class="search-clear" style="display:none;">×</button>
+        </div>
+      </div>
+
+      <!-- 搜索状态/结果统计 -->
+      <div class="gs-meta" id="gsMeta" style="display:none;">
+        <span id="gsCount" class="gs-count"></span>
+        <div class="gs-sort-wrap">
+          <span class="sort-label">排序：</span>
+          <select id="gsSort" class="gs-sort-select">
+            <option value="relevance">相关度</option>
+            <option value="name">名称</option>
+            <option value="date">添加时间</option>
+            <option value="domain">域名</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 搜索结果列表 -->
+      <div class="gs-results" id="gsResults">
+        <div class="organize-empty">
+          <div class="organize-empty-icon">🔍</div>
+          <div class="organize-empty-title">全局书签搜索</div>
+          <div class="organize-empty-desc">输入关键词即时搜索全部书签<br>支持标题、网址、文件夹路径搜索</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer">
+      <span>⚠️ 删除操作不可恢复，请仔细核对</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

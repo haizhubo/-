@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>图标生成器 — 书签管理器 Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Microsoft YaHei', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e8eaf0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px;
+      gap: 30px;
+      min-height: 100vh;
+    }
+    h1 { font-size: 24px; font-weight: 700; background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    p { font-size: 14px; color: #8b8fa7; margin-top: -10px; }
+    .row { display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap; justify-content: center; }
+    .icon-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .icon-box canvas { border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+    .icon-box span { font-size: 12px; color: #5c6078; }
+    button {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.2s;
+      box-shadow: 0 2px 12px rgba(59,130,246,0.3);
+    }
+    button:hover { box-shadow: 0 4px 20px rgba(59,130,246,0.5); transform: translateY(-1px); }
+    .btn-sm { padding: 6px 16px; font-size: 12px; }
+    .btn-all { padding: 12px 32px; font-size: 15px; margin-top: 10px; background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 2px 12px rgba(16,185,129,0.3); }
+    .btn-all:hover { box-shadow: 0 4px 20px rgba(16,185,129,0.5); }
+    .note { font-size: 12px; color: #5c6078; text-align: center; max-width: 460px; line-height: 1.8; margin-top: 10px; padding: 16px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); }
+  </style>
+</head>
+<body>
+  <h1>书签管理器 Pro — 图标生成</h1>
+  <p>点击按钮生成并下载新图标，替换插件目录中的旧图标文件</p>
+
+  <div class="row">
+    <div class="icon-box">
+      <canvas id="c128" width="128" height="128"></canvas>
+      <span>128 × 128</span>
+      <button class="btn-sm" onclick="download('c128','icon128.png')">下载</button>
+    </div>
+    <div class="icon-box">
+      <canvas id="c48" width="48" height="48"></canvas>
+      <span>48 × 48</span>
+      <button class="btn-sm" onclick="download('c48','icon48.png')">下载</button>
+    </div>
+    <div class="icon-box">
+      <canvas id="c16" width="16" height="16"></canvas>
+      <span>16 × 16</span>
+      <button class="btn-sm" onclick="download('c16','icon16.png')">下载</button>
+    </div>
+  </div>
+
+  <button class="btn-all" onclick="downloadAll()">📦 一键下载全部图标</button>
+
+  <div class="note">
+    💡 使用说明：下载后将 <strong>icon16.png</strong>、<strong>icon48.png</strong>、<strong>icon128.png</strong>
+    复制到插件根目录，替换原有图标文件，然后在 Chrome 扩展管理页面点击「重新加载」即可生效。
+  </div>
+
+  <script>
+    function drawIcon(canvas) {
+      const ctx = canvas.getContext('2d');
+      const s = canvas.width;
+      const scale = s / 128;
+
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      // Background rounded square
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 128, 128, 28);
+      const bgGrad = ctx.createLinearGradient(0, 0, 128, 128);
+      bgGrad.addColorStop(0, '#101325');
+      bgGrad.addColorStop(1, '#1a1d30');
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+
+      // Soft glow behind bookmark
+      const glow = ctx.createRadialGradient(64, 52, 0, 64, 52, 55);
+      glow.addColorStop(0, 'rgba(59,130,246,0.18)');
+      glow.addColorStop(0.6, 'rgba(139,92,246,0.06)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(64, 52, 55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bookmark shape
+      const bx = 34, by = 16, bw = 60, bh = 96;
+      ctx.beginPath();
+      ctx.moveTo(bx + 10, by);
+      ctx.lineTo(bx + bw - 10, by);
+      ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + 10);
+      ctx.lineTo(bx + bw, by + bh);
+      ctx.lineTo(bx + bw / 2, by + bh - 20);
+      ctx.lineTo(bx, by + bh);
+      ctx.lineTo(bx, by + 10);
+      ctx.quadraticCurveTo(bx, by, bx + 10, by);
+      ctx.closePath();
+
+      const bmGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      bmGrad.addColorStop(0, '#3b82f6');
+      bmGrad.addColorStop(0.45, '#6366f1');
+      bmGrad.addColorStop(1, '#8b5cf6');
+      ctx.fillStyle = bmGrad;
+      ctx.fill();
+
+      // Subtle inner stroke
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // 2×2 Grid squares (categorization motif)
+      const dotW = 10, dotH = 10, gap = 4;
+      const gx = 64 - dotW - gap / 2;
+      const gy = 38;
+
+      const dots = [
+        { x: gx,              y: gy,              a: 0.95 },
+        { x: gx + dotW + gap, y: gy,              a: 0.55 },
+        { x: gx,              y: gy + dotH + gap,  a: 0.55 },
+        { x: gx + dotW + gap, y: gy + dotH + gap,  a: 0.95 },
+      ];
+
+      dots.forEach(d => {
+        ctx.beginPath();
+        ctx.roundRect(d.x, d.y, dotW, dotH, 2.5);
+        ctx.fillStyle = `rgba(255,255,255,${d.a})`;
+        ctx.fill();
+      });
+
+      // Decorative lines below grid
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(gx, gy + dotH * 2 + gap + 10);
+      ctx.lineTo(gx + dotW * 2 + gap, gy + dotH * 2 + gap + 10);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(gx, gy + dotH * 2 + gap + 17);
+      ctx.lineTo(gx + dotW + 3, gy + dotH * 2 + gap + 17);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Render all sizes
+    ['c128', 'c48', 'c16'].forEach(id => drawIcon(document.getElementById(id)));
+
+    function download(canvasId, filename) {
+      const c = document.getElementById(canvasId);
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = c.toDataURL('image/png');
+      a.click();
+    }
+
+    function downloadAll() {
+      download('c128', 'icon128.png');
+      setTimeout(() => download('c48', 'icon48.png'), 150);
+      setTimeout(() => download('c16', 'icon16.png'), 300);
+    }
+  </script>
+</body>
+</html>
